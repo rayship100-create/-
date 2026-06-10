@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校園建築寫真 - 散步、散策</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&family=Sansita+Swashed:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 基礎變數與洗鍊風格設定 */
+        :root {
+            --bg-color: #fcfbfa;
+            --text-color: #332c25;
+            --primary-color: #8c6239; /* 溫潤大地色 */
+            --secondary-color: #a6442e; /* 歷史磚紅色 */
+            --light-bg: #f4f0ea;
+            --card-shadow: 0 10px 30px rgba(140, 98, 57, 0.06);
+            --transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Serif TC', serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* 故事感：主題導入區 Header */
+        header {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(to bottom, #f7f3ed, var(--bg-color));
+            position: relative;
+        }
+
+        .header-title-en {
+            font-family: 'Sansita Swashed', cursive;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            opacity: 0;
+            animation: fadeInDown 1s forwards;
+        }
+
+        .header-title {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: var(--secondary-color);
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeInDown 1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+        }
+
+        .header-subtitle {
+            font-size: 1.1rem;
+            max-width: 600px;
+            color: #665c54;
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeIn 1.2s forwards 0.6s;
+        }
+
+        /* 核心內容區 */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .section-intro {
+            text-align: center;
+            margin-bottom: 5rem;
+        }
+
+        .section-intro p {
+            font-size: 1.1.rem;
+            color: #554d45;
+        }
+
+        /* 建築故事卡片架構 */
+        .architecture-card {
+            background: #ffffff;
+            border-radius: 4px;
+            padding: 3rem;
+            margin-bottom: 5rem;
+            box-shadow: var(--card-shadow);
+            border-left: 3px solid var(--primary-color);
+            opacity: 0;
+            transform: translateY(50px);
+            transition: var(--transition);
+            
+            /* 使用 Flexbox 讓圖片與文字並排 */
+            display: flex;
+            gap: 2.5rem;
+            align-items: start;
+        }
+
+        .architecture-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 卡片內的圖片 */
+        .card-image-wrapper {
+            flex: 0 0 45%; /* 圖片佔卡片寬度的 45% */
+            position: sticky;
+            top: 2rem;
+        }
+        
+        .card-image {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+            display: block;
+            object-fit: cover;
+            aspect-ratio: 4 / 3; /* 設定圖片比例 */
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        /* 卡片內的文字 */
+        .card-text-wrapper {
+            flex: 1; /* 文字佔剩餘空間 */
+        }
+
+        .card-num {
+            font-family: 'Sansita Swashed', cursive;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-school {
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            color: #8c8275;
+            text-transform: uppercase;
+            margin-bottom: 0.2rem;
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            color: var(--text-color);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+
+        .card-content {
+            color: #554d45;
+            margin-bottom: 2rem;
+        }
+
+        /* 重點提示互動按鈕 */
+        .tip-btn {
+            display: inline-flex;
+            align-items: center;
+            background: var(--light-bg);
+            color: var(--primary-color);
+            border: none;
+            padding: 0.6rem 1.2rem;
+            font-size: 0.9rem;
+            font-family: 'Noto Serif TC', serif;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            font-weight: 700;
+        }
+
+        .tip-btn:hover {
+            background: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .tip-btn svg {
+            margin-right: 8px;
+            fill: currentColor;
+        }
+
+        /* 相片牆區 (新的區塊) */
+        .gallery-section {
+            margin: 6rem 0;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: var(--transition);
+        }
+        
+        .gallery-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .gallery-title {
+            font-size: 2.2rem;
+            color: var(--text-color);
+            text-align: center;
+            margin-bottom: 3rem;
+            font-weight: 700;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 兩欄 */
+            gap: 2rem;
+        }
+        
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 4px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .gallery-img {https://imgur.com/a/am1zRYt
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            aspect-ratio: 16 / 10;
+            transition: transform 0.5s ease;
+        }
+        
+        .gallery-item:hover .gallery-img {
+            transform: scale(1.05);
+        }
+        
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+            color: #ffffff;
+            padding: 1.5rem 2rem;
+            font-size: 1rem;
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 互動提醒區 */
+        .interactive-note-section {
+            background: var(--light-bg);
+            padding: 4rem 2rem;
+            text-align: center;
+            margin: 6rem 0;
+            border-radius: 4px;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: var(--transition);
+        }
+
+        .interactive-note-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .note-title {
+            font-size: 1.4rem;
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+        }
+
+        .note-desc {
+            max-width: 600px;
+            margin: 0 auto 1.5rem auto;
+            color: #554d45;
+        }
+
+        /* 結尾總結與 CTA 區 */
+        footer {
+            text-align: center;
+            padding: 6rem 2rem;
+            background: linear-gradient(to top, #f7f3ed, var(--bg-color));
+        }
+
+        .footer-summary {
+            max-width: 650px;
+            margin: 0 auto 3rem auto;
+            font-size: 1.15rem;
+            color: #4a423a;
+        }
+
+        .cta-btn {
+            background: var(--secondary-color);
+            color: #ffffff;
+            border: none;
+            padding: 1.2rem 3rem;
+            font-size: 1.1rem;
+            font-family: 'Noto Serif TC', serif;
+            letter-spacing: 2px;
+            cursor: pointer;
+            border-radius: 50px;
+            box-shadow: 0 10px 20px rgba(166, 68, 46, 0.2);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(166, 68, 46, 0.3);
+            background: #bd4e35;
+        }
+
+        /* 輕量彈出視窗 (Modal) 樣式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(51, 44, 37, 0.4);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            padding: 2.5rem;
+            border-radius: 4px;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            text-align: center;
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .modal-text {
+            color: #554d45;
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            text-align: justify;
+        }
+
+        .modal-close {
+            background: var(--light-bg);
+            color: var(--text-color);
+            border: none;
+            padding: 0.5rem 1.5rem;
+            cursor: pointer;
+            border-radius: 4px;
+            font-family: 'Noto Serif TC', serif;
+            transition: background 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #e8e2d8;
+        }
+
+        /* 動畫效果定義 */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .header-title { font-size: 2.2rem; }
+            .architecture-card { 
+                padding: 2rem; 
+                flex-direction: column; /* 手機上文字圖片垂直排 */
+                gap: 1.5rem;
+            }
+            .card-image-wrapper { 
+                flex: 0 0 100%; 
+                position: static; /* 移除 sticky，改為靜態定位 */
+                width: 100%;
+            }
+            .gallery-grid {
+                grid-template-columns: 1fr; /* 手機上相片牆一欄 */
+                gap: 1.5rem;
+            }
+            .gallery-title {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-title-en">Campus Architecture Walk</div>
+        <h1 class="header-title">校園建築寫真</h1>
+     <img src="https://imgur.com/JpMIAwA.jpg" alt="校園建築封面" class="header-banner">
+        <p class="header-subtitle">
+            廣闊而綠意盎然，校園是美好生活的開始。<br>
+            從大門到禮堂，慢慢的～透過雙腳探索台灣校園。這是一份關於散步、散策，與鏡頭交織出的青春漫步手帖。
+        </p>
+    </header>
+
+    <div class="container">
+        
+        <div class="section-intro">
+            <p>透過鏡頭發現校園一隅的美。在這裡，每一棟建築都承載了時代的記憶，對應著不同的環境與生活美學。</p>
+        </div>
+
+        <article class="architecture-card">
+            <div class="card-image-wrapper">
+                <img src="https://imgur.com/4sA8Tca.jpg" 
+                     alt="台大文學院建築" class="card-image">
+            </div>
+            <div class="card-text-wrapper">
+                <div class="card-num">01</div>
+                <div class="card-school">國立臺灣大學</div>
+                <h2 class="card-title">台大與義大利的時空交會：台大文學院</h2>
+                <div class="card-content">
+                    若有機會走進台大校園，在椰林大道的左右兩側，矗立著一棟飽含歷史風華的建物。當時的台北帝大規畫者井手薰先生，以大學的起源地「義大利」為設計發想，使用了棕黃色的面磚模仿義大利修道院的砂岩，並以連續的盲拱模仿倫巴底帶飾，將古典靈魂注入這座亞熱帶島嶼。
+                </div>
+                <button class="tip-btn" onclick="openModal('建築美學筆記：面磚的秘密', '為什麼當年的設計者要在建築表面使用面磚呢？原因除了美觀，更是為了「保護鋼筋混凝土構造」喔！藉由精緻的顏色和造型，成功模仿了歐洲傳統磚石疊砌的意象與厚實質感。')">
+                    <svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    為什麼要用面磚？
+                </button>
+            </div>
+        </article>
+
+        <article class="architecture-card">
+            <div class="card-image-wrapper">
+                <img src="https://imgur.com/rzrr8LM.png" alt="台大人文館建築" class="card-image">
+            </div>
+            <div class="card-text-wrapper">
+                <div class="card-num">02</div>
+                <div class="card-school">國立臺灣大學</div>
+                <h2 class="card-title">現代與古典的融合：台大人文館</h2>
+                <div class="card-content">
+                    從正門走進並望向左方，會看到一棟既新穎又富有溫度的當代建築。要知道，「紅磚」是一個調性非常強烈且帶有歷史厚重感的材料。為了與周遭傳統的校園景觀和諧並存，人文館特別使用紅磚作為主色調，副色調則大膽採用清水混凝土。
+                </div>
+                <button class="tip-btn" onclick="openModal('空間美學筆記：亦實亦虛', '人文館透過「亦實亦虛」的構造手法，讓光影在清水混凝土與紅磚之間交織。這不僅成功呼應了校園的歷史，也完美融進了當代的校園景觀環境，是新舊建築對話的典範。')">
+                    <svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    了解新舊融合的秘訣
+                </button>
+            </div>
+        </article>
+        
+        <section class="gallery-section">
+    <h2 class="gallery-title">漫步光影 · 相片牆</h2>
+    <div class="gallery-grid">
+        
+        <div class="gallery-item" style="aspect-ratio: 4 / 3;">
+            <img src="https://i.imgur.com/h1sLzsA.png" alt="政大達賢圖書館" class="gallery-img img-library">
+            <div class="gallery-caption">國立政治大學：達賢圖書館</div>
+        </div>
+        
+        <div class="gallery-item" style="aspect-ratio: 4 / 3;">
+            <img src="https://i.imgur.com/LnBNC06.png" alt="嘉義大學民雄校區" class="gallery-img img-campus">
+            <div class="gallery-caption">國立嘉義大學：民雄校區行政大樓</div>
+        </div>
+        
+    </div>
+</section>
+
+        <section class="interactive-note-section">
+            <h3 class="note-title">散步ㄉ建議</h3>
+            <p class="note-desc">下一次走訪校園時，不妨試著放下手機，抬頭看看大門、廊道與天際線。透過雙腳與雙眼，你也能發現那些隱藏在磚瓦間的青春故事與時代美學。</p>
+        </section>
+
+    </div>
+
+    <footer>
+        <p class="footer-summary">
+            從過去的義大利盲拱模仿，到當代的清水模紅磚對話，校園建築不只是鋼筋混凝土，更是一部活生生的歷史漫步手帖。
+        </p>
+        <button class="cta-btn" onclick="openModal('校園建築寫真 · 核心結論', '透過「建築物」閱讀校園，我們讀到的不只是結構與材料，更是幾代人交織在此的青春生活，以及流淌在空間裡的時代記憶。慢慢走，美就在身邊。')">
+            對於此書的結論
+        </button>
+    </footer>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <h3 class="modal-title" id="modalTitle">提示標題</h3>
+            <p class="modal-text" id="modalText">提示內容...</p>
+            <button class="modal-close" onclick="closeModal()">關閉視窗</button>
+        </div>
+    </div>
+
+    <script>
+        // A. 區塊滑入動畫 (Scroll Animation)
+        // 包含新的 gallery-section 區塊
+        const animateItems = document.querySelectorAll('.architecture-card, .gallery-section, .interactive-note-section');
+        
+        const animateOnScroll = () => {
+            const triggerBottom = window.innerHeight * 0.85;
+            
+            animateItems.forEach(item => {
+                const itemTop = item.getBoundingClientRect().top;
+                if(itemTop < triggerBottom) {
+                    item.classList.add('visible');
+                }
+            });
+        };
+
+        // 頁面載入時先執行一次，隨後監聽滾動事件
+        window.addEventListener('DOMContentLoaded', animateOnScroll);
+        window.addEventListener('scroll', animateOnScroll);
+
+        // B. 輕量點擊彈出視窗功能 (Modal Controller)
+        const overlay = document.getElementById('modalOverlay');
+        const mTitle = document.getElementById('modalTitle');
+        const mText = document.getElementById('modalText');
+
+        function openModal(title, text) {
+            mTitle.innerText = title;
+            mText.innerText = text;
+            overlay.classList.add('active');
+        }
+
+        function closeModal() {
+            overlay.classList.remove('active');
+        }
+
+        // 支援 ESC 鍵關閉彈窗
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
